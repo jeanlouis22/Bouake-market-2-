@@ -8,7 +8,7 @@
 
   var COLS = [
     ["Découvrir", ["Accueil|index.html", "Marketplace", "Boutiques", "Publicités", "Promotions", "Événements à venir", "Offres d'emploi", "Résidences", "Hôtels", "À propos|a-propos.html"]],
-    ["Espace acheteur", ["Comment acheter ?", "Devenir acheteur|auth.html", "Livraison et paiement", "Suivre mes commandes"]],
+    ["Espace acheteur", ["Comment acheter ?", "Devenir acheteur|auth.html#inscription", "Livraison et paiement", "Suivre mes commandes"]],
     ["Espace vendeur", ["Devenir vendeur", "Comment vendre ?", "Guide du vendeur", "Ma boutique", "Frais de livraison", "Règles de publication des produits"]],
     ["Espace professionnel", ["Devenir professionnel", "Espace professionnel", "Publier une résidence ou une maison à louer", "Guide des professionnels", "Gérer les demandes de réservation"]],
     ["Emploi et stages", ["Consulter les offres", "Comment postuler ?", "Comment publier une offre ?", "Conditions de publication", "Espace candidat"]],
@@ -47,11 +47,11 @@
         '<button class="icon-btn burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav">' + ICON_MENU + "</button>" +
         '<a class="logo" href="index.html" aria-label="Market Bouaké, accueil"><img src="assets/logo/logo-compact.svg" alt="Market Bouaké"></a>' +
         '<nav class="main-nav" id="nav" aria-label="Navigation principale">' + nav + extraMobile +
-          '<div class="navauth only-narrow" id="navauth"><a href="auth.html">Connexion</a><a href="auth.html">Inscription</a></div>' +
+          '<div class="navauth only-narrow" id="navauth"><a href="auth.html">Connexion</a><a href="auth.html#inscription">Inscription</a></div>' +
         "</nav>" +
         '<div class="hactions">' +
           '<button class="icon-btn" type="button" data-soon="Le panier" aria-label="Panier">' + ICON_CART + "</button>" +
-          '<div class="hauth" id="hauth"><a class="hbtn line" href="auth.html">Connexion</a><a class="hbtn fill" href="auth.html">Inscription</a></div>' +
+          '<div class="hauth" id="hauth"><a class="hbtn line" href="auth.html">Connexion</a><a class="hbtn fill" href="auth.html#inscription">Inscription</a></div>' +
         "</div>" +
       "</div>" +
       '<div class="container searchrow"><form id="searchform" role="search">' +
@@ -160,7 +160,7 @@
       sheetCard.appendChild(out);
     } else {
       sheetCard.appendChild(sheetLink("Connexion", "auth.html"));
-      sheetCard.appendChild(sheetLink("Inscription", "auth.html"));
+      sheetCard.appendChild(sheetLink("Inscription", "auth.html#inscription"));
     }
     sheetCard.appendChild(sheetLink("À propos", "a-propos.html"));
     sheetCard.appendChild(sheetLink("Contact", "contact.html"));
