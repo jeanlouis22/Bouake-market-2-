@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Connexion – Market Bouaké</title>
+  <title>Connexion et inscription – Market Bouaké</title>
   <link rel="icon" type="image/svg+xml" href="assets/logo/favicon.svg">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
 </head>
 <body data-page="connexion">
 
@@ -16,7 +17,7 @@
     <h1>Bienvenue</h1>
     <p class="sub">Connectez-vous ou créez votre compte</p>
 
-    <div id="msg" class="msg" hidden></div>
+    <div id="msg" class="msg" hidden role="alert"></div>
 
     <div class="tabs" id="tabs">
       <button id="tab-login" class="on" type="button">Connexion</button>
@@ -32,25 +33,131 @@
       <button class="link" id="to-forgot" type="button">Mot de passe oublié ?</button>
     </form>
 
-    <form id="form-register" hidden>
-      <label for="reg-name">Nom complet</label>
-      <input id="reg-name" type="text" required autocomplete="name">
-      <label for="reg-email">Email</label>
-      <input id="reg-email" type="email" required autocomplete="email">
-      <label for="reg-password">Mot de passe (6 caractères minimum)</label>
-      <input id="reg-password" type="password" required minlength="6" autocomplete="new-password">
+    <form id="form-register" hidden novalidate>
+      <div class="wiz-progress" aria-hidden="true" id="wiz-bars"><span></span><span></span><span></span></div>
+      <p class="wiz-count" id="wiz-count">Étape 1 sur 3</p>
 
-      <label>Je souhaite aussi (facultatif)</label>
-      <div class="acts">
-        <label><input type="checkbox" class="act-check" value="seller"> Vendre des produits</label>
-        <label><input type="checkbox" class="act-check" value="company"> Recruter (entreprise)</label>
-        <label><input type="checkbox" class="act-check" value="professional"> Proposer des services</label>
-        <label><input type="checkbox" class="act-check" value="property_owner"> Publier de l'immobilier</label>
-        <label><input type="checkbox" class="act-check" value="hotelier"> Présenter un hébergement</label>
-        <label><input type="checkbox" class="act-check" value="advertiser"> Promouvoir un événement ou une publicité</label>
+      <!-- Écran 1 : le profil -->
+      <section data-step="1">
+        <h2 class="wiz-title" tabindex="-1">Choisissez votre profil</h2>
+        <div class="choices" role="radiogroup" aria-label="Profil">
+          <label class="choice sel">
+            <input type="radio" name="account_type" value="buyer" checked>
+            <span><strong>Acheteur</strong><small>Acheter, suivre vos commandes, discuter avec les vendeurs.</small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="account_type" value="seller">
+            <span><strong>Vendeur</strong><small>Ouvrir une boutique et publier vos produits.</small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="account_type" value="professional">
+            <span><strong>Professionnel</strong><small>Résidences, maisons à louer, hôtels et auberges.</small></span>
+          </label>
+        </div>
+        <p class="hint">Un vendeur ou un professionnel peut aussi acheter. Vous pourrez activer un autre espace plus tard, avec le même compte.</p>
+        <button class="link" id="reg-to-login" type="button">Déjà un compte ? Se connecter</button>
+      </section>
+
+      <!-- Écran 2 : les informations personnelles -->
+      <section data-step="2" hidden>
+        <h2 class="wiz-title" tabindex="-1">Vos informations</h2>
+        <p class="legend">Les champs marqués <span class="req">*</span> sont obligatoires.</p>
+
+        <label for="reg-name">Nom complet <span class="req">*</span></label>
+        <input id="reg-name" type="text" autocomplete="name" maxlength="100">
+        <p class="err" id="err-reg-name" hidden></p>
+
+        <label for="reg-email">Adresse e-mail <span class="req">*</span></label>
+        <input id="reg-email" type="email" autocomplete="email" inputmode="email">
+        <p class="err" id="err-reg-email" hidden></p>
+
+        <label for="reg-phone">Numéro de téléphone <span class="req">*</span></label>
+        <input id="reg-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="10 chiffres">
+        <p class="err" id="err-reg-phone" hidden></p>
+
+        <label class="check"><input type="checkbox" id="reg-same" checked> Mon WhatsApp est le même numéro</label>
+        <div id="wa-wrap" hidden>
+          <label for="reg-wa">Numéro WhatsApp <span class="req">*</span></label>
+          <input id="reg-wa" type="tel" inputmode="tel" placeholder="10 chiffres">
+          <p class="err" id="err-reg-wa" hidden></p>
+        </div>
+
+        <label for="reg-city">Ville <span class="req">*</span></label>
+        <input id="reg-city" type="text" value="Bouaké" maxlength="80" autocomplete="address-level2">
+        <p class="err" id="err-reg-city" hidden></p>
+
+        <label for="reg-quartier">Quartier <span class="req">*</span></label>
+        <input id="reg-quartier" type="text" maxlength="80">
+        <p class="err" id="err-reg-quartier" hidden></p>
+
+        <label for="reg-password">Mot de passe (8 caractères minimum) <span class="req">*</span></label>
+        <input id="reg-password" type="password" autocomplete="new-password">
+        <p class="err" id="err-reg-password" hidden></p>
+
+        <label for="reg-password2">Confirmez le mot de passe <span class="req">*</span></label>
+        <input id="reg-password2" type="password" autocomplete="new-password">
+        <p class="err" id="err-reg-password2" hidden></p>
+
+        <label class="check"><input type="checkbox" id="reg-show"> Afficher les mots de passe</label>
+      </section>
+
+      <!-- Écran 3 : selon le profil -->
+      <section data-step="3" hidden>
+        <h2 class="wiz-title" id="step3-title" tabindex="-1">Votre boutique</h2>
+        <p class="legend">Les champs marqués <span class="req">*</span> sont obligatoires.</p>
+
+        <div id="block-seller" hidden>
+          <label for="shop-name">Nom de la boutique <span class="req">*</span></label>
+          <input id="shop-name" type="text" maxlength="80">
+          <p class="err" id="err-shop-name" hidden></p>
+
+          <label for="shop-category">Catégorie principale <span class="req">*</span></label>
+          <select id="shop-category"><option value="">Chargement…</option></select>
+          <p class="err" id="err-shop-category" hidden></p>
+
+          <label for="shop-desc">Description (facultatif)</label>
+          <textarea id="shop-desc" maxlength="1000"></textarea>
+          <p class="err" id="err-shop-desc" hidden></p>
+          <p class="hint">Le logo, la bannière et les photos s'ajoutent ensuite, depuis votre espace vendeur.</p>
+        </div>
+
+        <div id="block-pro" hidden>
+          <label id="pro-activity-label">Votre activité <span class="req">*</span></label>
+          <div class="choices" role="radiogroup" aria-labelledby="pro-activity-label" id="pro-activity-group">
+            <label class="choice">
+              <input type="radio" name="pro_activity" value="residence">
+              <span><strong>Résidence</strong><small>Maisons à louer, appartements, studios.</small></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="pro_activity" value="hotel">
+              <span><strong>Hôtel ou établissement d'hébergement</strong><small>Hôtels, auberges.</small></span>
+            </label>
+          </div>
+          <p class="err" id="err-pro-activity-group" hidden></p>
+
+          <label for="pro-type">Type <span class="req">*</span></label>
+          <select id="pro-type"><option value="">Choisissez d'abord votre activité</option></select>
+          <p class="err" id="err-pro-type" hidden></p>
+
+          <label for="pro-name">Nom commercial <span class="req">*</span></label>
+          <input id="pro-name" type="text" maxlength="100">
+          <p class="err" id="err-pro-name" hidden></p>
+
+          <label for="pro-address">Adresse ou localisation <span class="req">*</span></label>
+          <input id="pro-address" type="text" maxlength="200">
+          <p class="err" id="err-pro-address" hidden></p>
+
+          <label for="pro-desc">Description (facultatif)</label>
+          <textarea id="pro-desc" maxlength="2000"></textarea>
+          <p class="err" id="err-pro-desc" hidden></p>
+          <p class="hint">Les photos, les équipements, les tarifs et les disponibilités s'ajoutent ensuite, depuis votre espace professionnel.</p>
+        </div>
+      </section>
+
+      <div class="wiz-actions">
+        <button class="btn sec" id="wiz-back" type="button" hidden>Retour</button>
+        <button class="btn" id="wiz-next" type="submit">Continuer</button>
       </div>
-
-      <button class="btn" type="submit">Créer mon compte</button>
     </form>
 
     <form id="form-forgot" hidden>
@@ -61,8 +168,8 @@
     </form>
 
     <form id="form-newpass" hidden>
-      <label for="new-password">Nouveau mot de passe</label>
-      <input id="new-password" type="password" required minlength="6" autocomplete="new-password">
+      <label for="new-password">Nouveau mot de passe (8 caractères minimum)</label>
+      <input id="new-password" type="password" required minlength="8" autocomplete="new-password">
       <button class="btn" type="submit">Enregistrer</button>
     </form>
   </div>
