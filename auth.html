@@ -63,6 +63,19 @@
         <h2 class="wiz-title" tabindex="-1">Vos informations</h2>
         <p class="legend">Les champs marqués <span class="req">*</span> sont obligatoires.</p>
 
+        <div class="photo-field">
+          <label for="photo-avatar">Photo de profil <span class="req">*</span></label>
+          <div class="photo-row">
+            <div class="photo-preview" id="prev-avatar"><span>Aucune photo</span></div>
+            <div class="photo-info">
+              <input id="photo-avatar" type="file" accept="image/jpeg,image/png,image/webp" data-photo="avatar">
+              <button class="link" type="button" data-remove="avatar" hidden>Retirer la photo</button>
+            </div>
+          </div>
+          <p class="hint">JPG, PNG ou WebP. Votre visage ou votre logo, bien visible.</p>
+          <p class="err" id="err-photo-avatar" hidden></p>
+        </div>
+
         <label for="reg-name">Nom complet <span class="req">*</span></label>
         <input id="reg-name" type="text" autocomplete="name" maxlength="100">
         <p class="err" id="err-reg-name" hidden></p>
@@ -107,6 +120,19 @@
         <p class="legend">Les champs marqués <span class="req">*</span> sont obligatoires.</p>
 
         <div id="block-seller" hidden>
+        <div class="photo-field">
+          <label for="photo-logo">Logo ou photo de la boutique <span class="req">*</span></label>
+          <div class="photo-row">
+            <div class="photo-preview square" id="prev-logo"><span>Aucune photo</span></div>
+            <div class="photo-info">
+              <input id="photo-logo" type="file" accept="image/jpeg,image/png,image/webp" data-photo="logo">
+              <button class="link" type="button" data-remove="logo" hidden>Retirer la photo</button>
+            </div>
+          </div>
+          <p class="hint">JPG, PNG ou WebP.</p>
+          <p class="err" id="err-photo-logo" hidden></p>
+        </div>
+
           <label for="shop-name">Nom de la boutique <span class="req">*</span></label>
           <input id="shop-name" type="text" maxlength="80">
           <p class="err" id="err-shop-name" hidden></p>
@@ -122,6 +148,19 @@
         </div>
 
         <div id="block-pro" hidden>
+        <div class="photo-field">
+          <label for="photo-main">Photo principale de l'établissement <span class="req">*</span></label>
+          <div class="photo-row">
+            <div class="photo-preview square" id="prev-main"><span>Aucune photo</span></div>
+            <div class="photo-info">
+              <input id="photo-main" type="file" accept="image/jpeg,image/png,image/webp" data-photo="main">
+              <button class="link" type="button" data-remove="main" hidden>Retirer la photo</button>
+            </div>
+          </div>
+          <p class="hint">JPG, PNG ou WebP. D'autres photos s'ajoutent ensuite, depuis votre espace professionnel.</p>
+          <p class="err" id="err-photo-main" hidden></p>
+        </div>
+
           <label id="pro-activity-label">Votre activité <span class="req">*</span></label>
           <div class="choices" role="radiogroup" aria-labelledby="pro-activity-label" id="pro-activity-group">
             <label class="choice">
@@ -180,6 +219,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/layout.js"></script>
+<script src="js/photos.js"></script>
 <script src="js/auth.js"></script>
 </body>
 </html>
