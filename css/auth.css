@@ -22,3 +22,16 @@ textarea:focus{outline:2px solid var(--bleu);border-color:var(--bleu)}
 .wiz-actions{display:flex;gap:10px}
 .wiz-actions .btn{margin-top:16px;flex:1}
 .legend{font-size:.85rem;color:var(--texte-2);margin:0 0 4px}
+
+/* Photos */
+.photo-field{margin-top:12px}
+.photo-row{display:flex;gap:12px;align-items:center}
+.photo-preview{width:84px;height:84px;border-radius:50%;background:var(--bleu-clair);color:var(--bleu-texte);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;font-size:.7rem;text-align:center;padding:6px;border:1px solid var(--bordure)}
+.photo-preview.square{border-radius:12px}
+.photo-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-info{flex:1;min-width:0}
+.photo-info input[type=file]{padding:8px;font-size:.85rem}
+.photo-info .link{margin-top:6px;display:block}
+
+/* Un champ mis au point ne doit pas se cacher sous l'en-tête fixe ou la barre du bas */
+input,select,textarea,.wiz-title{scroll-margin-top:140px;scroll-margin-bottom:100px}
