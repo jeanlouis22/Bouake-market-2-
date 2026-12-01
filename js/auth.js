@@ -50,6 +50,65 @@ const reg = $("form-register");
 let step = 1;
 let submitting = false;
 
+/* Photos choisies (déjà réduites), envoyées après la création du compte */
+const photos = { avatar: null, logo: null, main: null };
+const photoUrls = { avatar: null, logo: null, main: null };
+
+function setPhoto(key, blob) {
+  if (photoUrls[key]) URL.revokeObjectURL(photoUrls[key]);
+  photos[key] = blob;
+  photoUrls[key] = URL.createObjectURL(blob);
+  const prev = $("prev-" + key);
+  prev.textContent = "";
+  const img = document.createElement("img");
+  img.src = photoUrls[key];
+  img.alt = "Aperçu de la photo";
+  prev.appendChild(img);
+  reg.querySelector('[data-remove="' + key + '"]').hidden = false;
+}
+
+function clearPhoto(key) {
+  if (photoUrls[key]) URL.revokeObjectURL(photoUrls[key]);
+  photos[key] = null;
+  photoUrls[key] = null;
+  const prev = $("prev-" + key);
+  prev.textContent = "";
+  const s = document.createElement("span");
+  s.textContent = "Aucune photo";
+  prev.appendChild(s);
+  reg.querySelector('[data-remove="' + key + '"]').hidden = true;
+  $("photo-" + key).value = "";
+}
+
+async function pickPhoto(input) {
+  const key = input.dataset.photo;
+  const file = input.files && input.files[0];
+  if (!file) { clearPhoto(key); return; }
+  try {
+    setErr(input.id, "");
+    setPhoto(key, await MBPhotos.prepare(file));
+  } catch (e) {
+    clearPhoto(key);
+    setErr(input.id, e.message || "Image non valide.");
+  }
+}
+
+async function uploadPhotos(uid, type) {
+  const avatarUrl = await MBPhotos.upload("avatars", uid, photos.avatar, "profil");
+  let r = await sb.from("profiles").update({ avatar_url: avatarUrl }).eq("id", uid);
+  if (r.error) throw r.error;
+  if (type === "seller") {
+    const logoUrl = await MBPhotos.upload("shops", uid, photos.logo, "logo");
+    r = await sb.from("shops").update({ logo_url: logoUrl }).eq("owner_id", uid);
+    if (r.error) throw r.error;
+  }
+  if (type === "professional") {
+    const mainUrl = await MBPhotos.upload("establishments", uid, photos.main, "principale");
+    r = await sb.from("professional_profiles").update({ main_photo_url: mainUrl }).eq("owner_id", uid);
+    if (r.error) throw r.error;
+  }
+}
+
 function accountType() { return reg.querySelector('input[name="account_type"]:checked').value; }
 function totalSteps() { return accountType() === "buyer" ? 2 : 3; }
 function proActivity() {
@@ -82,6 +141,10 @@ function setErr(id, text) {
   return !text;
 }
 
+function updateNextLabel() {
+  $("wiz-next").textContent = step < totalSteps() ? "Continuer" : "Créer mon compte";
+}
+
 function showStep(n) {
   step = n;
   const total = totalSteps();
@@ -95,7 +158,7 @@ function showStep(n) {
     b.classList.toggle("on", i < n);
   });
   $("wiz-count").textContent = "Étape " + n + " sur " + total;
-  $("wiz-next").textContent = n < total ? "Continuer" : "Créer mon compte";
+  updateNextLabel();
   $("wiz-back").hidden = n === 1;
   const title = reg.querySelector('[data-step="' + n + '"] .wiz-title');
   if (title) title.focus({ preventScroll: true });
@@ -110,6 +173,7 @@ function validateStep(n) {
   }
 
   if (n === 2) {
+    chk("photo-avatar", photos.avatar !== null, "Ajoutez votre photo de profil.");
     const name = $("reg-name").value.trim();
     chk("reg-name", name.length >= 2 && name.length <= 100, "Entrez votre nom complet (2 caractères minimum).");
     const email = $("reg-email").value.trim();
@@ -130,6 +194,7 @@ function validateStep(n) {
   }
 
   if (n === 3 && accountType() === "seller") {
+    chk("photo-logo", photos.logo !== null, "Ajoutez le logo ou une photo de votre boutique.");
     const sn = $("shop-name").value.trim();
     chk("shop-name", sn.length >= 2 && sn.length <= 80, "Entrez le nom de votre boutique (2 caractères minimum).");
     chk("shop-category", $("shop-category").value !== "", "Choisissez une catégorie principale.");
@@ -137,6 +202,7 @@ function validateStep(n) {
   }
 
   if (n === 3 && accountType() === "professional") {
+    chk("photo-main", photos.main !== null, "Ajoutez la photo principale de votre établissement.");
     chk("pro-activity-group", proActivity() !== "", "Choisissez votre activité.");
     chk("pro-type", $("pro-type").value !== "", "Choisissez un type.");
     const pn = $("pro-name").value.trim();
@@ -203,11 +269,17 @@ reg.addEventListener("change", (ev) => {
   const t = ev.target;
   if (t.name === "account_type") { markChoices("account_type"); showStep(step); }
   if (t.name === "pro_activity") { markChoices("pro_activity"); fillProTypes(); setErr("pro-activity-group", ""); }
+  if (t.type === "file" && t.dataset.photo) pickPhoto(t);
   if (t.id === "reg-same") $("wa-wrap").hidden = t.checked;
   if (t.id === "reg-show") {
     $("reg-password").type = t.checked ? "text" : "password";
     $("reg-password2").type = t.checked ? "text" : "password";
   }
+});
+
+reg.addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-remove]");
+  if (b) clearPhoto(b.dataset.remove);
 });
 
 $("wiz-back").addEventListener("click", () => { if (step > 1) showStep(step - 1); });
@@ -253,9 +325,20 @@ reg.addEventListener("submit", (ev) => {
       msg("Cette adresse e-mail est déjà utilisée. Connectez-vous.");
       return;
     }
-    if (res.data.session) { location.href = "account.html"; return; }
-    msg("Compte créé. Vérifiez votre email pour confirmer votre inscription.", "ok");
-  }).finally(() => { submitting = false; });
+    if (res.data.session) {
+      $("wiz-next").textContent = "Envoi des photos…";
+      try {
+        await uploadPhotos(res.data.user.id, type);
+        location.href = "account.html";
+      } catch (e) {
+        console.error(e);
+        msg("Votre compte est créé, mais l'envoi d'une photo a échoué. Vous pourrez la rajouter depuis Mon compte.");
+        setTimeout(() => { location.href = "account.html?photo=manquante"; }, 4000);
+      }
+      return;
+    }
+    msg("Compte créé. Vérifiez votre email pour confirmer votre inscription, puis connectez-vous pour ajouter vos photos.", "ok");
+  }).finally(() => { submitting = false; updateNextLabel(); });
 });
 
 /* ---------- Connexion, mot de passe oublié, nouveau mot de passe ---------- */
